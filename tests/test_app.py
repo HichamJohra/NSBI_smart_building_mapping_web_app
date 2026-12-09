@@ -108,6 +108,28 @@ def test_default_map_and_scatter_figures(ids: list[str]) -> None:
     assert len(fig.data) > 0
 
 
+@pytest.mark.parametrize("col", ["building_category", "sri_total_pct", "construction_period", "country"])
+def test_distribution_card(ids: list[str], col: str) -> None:
+    from components.figures import DIST_BINS, DIST_MAX_CATEGORIES, distribution_counts
+    from pages import home
+
+    assert col in home._distribution_columns()
+    bars, pie = home._distribution(ids, col, "Viridis")
+    assert isinstance(bars, go.Figure)
+    assert isinstance(pie, go.Figure)
+    counts = distribution_counts(get_data().buildings, col)
+    assert counts.sum() == len(ids)  # every building counted once (incl. 'n/a')
+    assert len(counts) <= max(DIST_BINS, DIST_MAX_CATEGORIES) + 1
+
+
+def test_distribution_excludes_free_text(dash_app: Any) -> None:
+    from pages import home
+
+    cols = home._distribution_columns()
+    assert "notes" not in cols
+    assert "building_name" not in cols
+
+
 @pytest.mark.parametrize("color", [None, "building_category", "sbp_level", "validation_status"])
 def test_map_colourings(ids: list[str], color: str | None) -> None:
     from pages import home

@@ -7,7 +7,7 @@ discovered automatically from the `pages/` folder; shared logic lives in `compon
 app.py                  Dash app, navigation bar, page container (entry point; server = app.server)
 pages/                  one module per page, each calls dash.register_page(...)
   home.py               "/overview"  Overview (also the home page "/"): KPIs, dynamic filters, bubble map, statistics,
-                                     XY explorer, data table
+                                     parameter distribution (bars + ring), XY explorer, data table
   building.py           "/building"  Building detail (query string ?building_id=...)
   compare.py            "/compare"   Compare 2–6 buildings
   contribute.py         "/contribute" Contribute data (form / Excel template upload)
@@ -76,6 +76,8 @@ flowchart LR
   SP["stat-param[*]"] --> ST
   IDS --> M["_map()"] --> MAP["db-map"]
   IDS --> SC["_scatter()"] --> SCAT["db-scatter + db-stats"]
+  IDS --> DI["_distribution()"] --> DIST["db-dist-bars + db-dist-pie"]
+  DP["db-dist-param / db-cscale"] --> DI
   IDS --> T["_table()"] --> GRID["db-grid"]
   MAPOPT["db-size / db-color / db-basemap / db-cscale"] --> M
   XYOPT["db-x / db-y / db-xy-color / db-xy-opts"] --> SC

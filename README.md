@@ -24,7 +24,7 @@ See [docs/development.md](docs/development.md) for the full setup, the tests and
 | Path | Purpose |
 |---|---|
 | `app.py` | App entry point, navigation bar, page container |
-| `pages/home.py` | Overview (`/overview`, also the home page `/`): KPIs, add/remove filters, bubble map, statistics cards, XY correlation explorer, full dataset table |
+| `pages/home.py` | Overview (`/overview`, also the home page `/`): KPIs, add/remove filters, bubble map, statistics cards, parameter distribution (bars + ring chart), XY correlation explorer, full dataset table |
 | `pages/building.py` | Building detail: characteristics, building performance indicators, location map, SRI key functionalities, impacts, domains, detailed matrix, SbP topics |
 | `pages/compare.py` | Compare 2–6 buildings on radar and bar charts |
 | `pages/contribute.py` | Contribute data: online form or Excel template upload, validated and stored for review |

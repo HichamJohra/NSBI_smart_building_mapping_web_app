@@ -73,7 +73,14 @@ VALIDATION_STATUSES = [
 VALIDATION_STATUS_VALUES = [s[0] for s in VALIDATION_STATUSES]
 
 # Categorical parameters with a natural order (used for filter lists, legends and colours instead of A–Z)
-CATEGORY_ORDER = {"ashrae_climate_zone": ASHRAE_ZONE_LABELS, "validation_status": VALIDATION_STATUS_VALUES}
+CATEGORY_ORDER = {
+    "ashrae_climate_zone": ASHRAE_ZONE_LABELS,
+    "validation_status": VALIDATION_STATUS_VALUES,
+    "construction_period": ["Before 1960", "1960–1990", "1990–2000", "2000–2010", "After 2010"],
+    "floor_area_category": ["< 1 000 m²", "1 000 – 10 000 m²", "10 000 – 25 000 m²", "> 25 000 m²", "Not specified"],
+}
+# Categorical parameters whose A–Z order is already their natural order (e.g. Class 1 … Class 7, EPC A … G)
+ORDINAL_AZ = {"sri_class", "epc_label"}
 
 
 def sort_categories(col: str | None, values) -> list:

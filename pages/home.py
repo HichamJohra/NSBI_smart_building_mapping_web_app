@@ -20,7 +20,7 @@ from components.data import (
     tooltip,
     unit,
 )
-from components.figures import map_figure, scatter_figure
+from components.figures import distribution_figures, map_figure, scatter_figure
 from components.ui import PERSIST, card, control, graph, kpi
 
 PAGE_TITLE = "Overview · NSBI Smart Buildings"
@@ -69,6 +69,16 @@ def _pick(preferred: str | None, options: list[str], fallback_index: int = 0) ->
     if preferred in options:
         return preferred
     return options[fallback_index] if len(options) > fallback_index else (options[0] if options else None)
+
+
+def _distribution_columns() -> list[str]:
+    """Parameters offered in the distribution card: numeric and categorical ones (free text such as names or notes
+    would give one category per building)."""
+    d = get_data().dictionary
+    dtypes = dict(zip(d["column"], d["dtype"]))
+    return [
+        c for c in columns_for("distribution", include_empty=True) if is_numeric(c) or dtypes.get(c) == "categorical"
+    ]
 
 
 def _cat_values(col: str | None) -> list[Any]:
@@ -217,7 +227,7 @@ def layout(**_):
             ),
         ],
         title="Filters",
-        subtitle="Filters apply to the map, the statistics, the correlation plot and the table. All filters are "
+        subtitle="Filters apply to the map, the statistics, the distribution, the correlation plot and the table. All filters are "
         "combined (AND). Buildings without a value for a numeric filter parameter are excluded while "
         "that filter is active.",
     )
@@ -271,6 +281,32 @@ def layout(**_):
         ],
         title="Map of smart buildings",
         subtitle="Bubble size and colour show the selected parameters. Hover for details; scroll to zoom.",
+    )
+
+    dist_cols = _distribution_columns()
+    dist_card = card(
+        [
+            html.Div(
+                className="grid-4",
+                children=[
+                    control(
+                        "Parameter",
+                        dcc.Dropdown(
+                            id="db-dist-param",
+                            options=dropdown_options(dist_cols),
+                            value=_pick("building_category", dist_cols),
+                            clearable=False,
+                            **PERSIST,
+                        ),
+                    ),
+                ],
+            ),
+            html.Div(className="grid-2", children=[graph("db-dist-bars"), graph("db-dist-pie")]),
+        ],
+        title="Distribution of a parameter",
+        subtitle="Number of buildings (bars) and share in % (ring) per category of the selected parameter. Numeric "
+        "parameters are grouped in 10 classes of equal width; 'n/a' = no value. Colours follow the map's colour "
+        "scale. Computed on the filtered buildings.",
     )
 
     scatter_card = card(
@@ -379,6 +415,7 @@ def layout(**_):
             ),
             filters,
             map_card,
+            dist_card,
             scatter_card,
             table_card,
             dcc.Store(id="db-ids"),
@@ -638,6 +675,17 @@ def _scatter(ids, x, y, color, opts):
     opts = opts or []
     fig, stats = scatter_figure(_subset(ids), x, y, color, trendline="trend" in opts, show_labels="labels" in opts)
     return fig, stats
+
+
+@callback(
+    Output("db-dist-bars", "figure"),
+    Output("db-dist-pie", "figure"),
+    Input("db-ids", "data"),
+    Input("db-dist-param", "value"),
+    Input("db-cscale", "value"),
+)
+def _distribution(ids, col, cscale):
+    return distribution_figures(_subset(ids), col, colorscale=cscale or "Viridis")
 
 
 @callback(Output("db-grid", "rowData"), Input("db-ids", "data"))
