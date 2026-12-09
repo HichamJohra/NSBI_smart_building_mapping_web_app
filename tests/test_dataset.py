@@ -111,7 +111,7 @@ def test_sri_class_matches_total(buildings: pd.DataFrame) -> None:
 
 def test_years_plausible(buildings: pd.DataFrame) -> None:
     last = dt.date.today().year + 5
-    for col in ["construction_year", "latest_renovation_year", "reference_year"]:
+    for col in ["construction_year", "latest_renovation_year", "reference_year", "sustainability_certification_year"]:
         values = buildings[col].dropna()
         assert values.between(1700, last).all(), f"{col} outside 1700…{last}"
     both = buildings.dropna(subset=["construction_year", "latest_renovation_year"])
@@ -135,6 +135,12 @@ def test_text_values_trimmed(buildings: pd.DataFrame, dictionary: pd.DataFrame) 
         values = buildings[col].dropna().astype(str)
         bad = values[values != values.str.strip()].tolist()
         assert not bad, f"{col}: values with leading/trailing spaces {bad}"
+
+
+def test_certification_level_and_year_need_a_scheme(buildings: pd.DataFrame) -> None:
+    for col in ["sustainability_certification_level", "sustainability_certification_year"]:
+        orphan = buildings[buildings[col].notna() & buildings["sustainability_certification"].isna()]
+        assert orphan.empty, f"{col} given without sustainability_certification: {orphan['building_id'].tolist()}"
 
 
 def test_data_points_plausible(buildings: pd.DataFrame) -> None:
