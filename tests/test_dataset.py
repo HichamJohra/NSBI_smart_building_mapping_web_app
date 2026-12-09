@@ -9,6 +9,7 @@ import pytest
 
 from components.data import (
     ASHRAE_ZONE_LABELS,
+    COMPUTED_COLUMNS,
     DATA_FILE,
     VALIDATION_STATUS_VALUES,
     get_data,
@@ -134,6 +135,26 @@ def test_text_values_trimmed(buildings: pd.DataFrame, dictionary: pd.DataFrame) 
         values = buildings[col].dropna().astype(str)
         bad = values[values != values.str.strip()].tolist()
         assert not bad, f"{col}: values with leading/trailing spaces {bad}"
+
+
+def test_data_points_plausible(buildings: pd.DataFrame) -> None:
+    points = buildings["n_data_points"].dropna()
+    bad = buildings.loc[points.index[(points < 0) | (points % 1 != 0)], "building_id"].tolist()
+    assert not bad, f"n_data_points must be a whole number ≥ 0: {bad}"
+
+
+def test_computed_columns_not_stored_in_excel() -> None:
+    stored = set(pd.read_excel(DATA_FILE, sheet_name="buildings", nrows=0).columns)
+    assert not stored & COMPUTED_COLUMNS, f"computed columns must not be in the Excel file: {stored & COMPUTED_COLUMNS}"
+
+
+def test_data_point_density_computation() -> None:
+    from components.data import _add_computed_columns
+
+    df = pd.DataFrame({"n_data_points": [1200, None, 50, 10], "floor_area_m2": [6000, 1000, None, 0]})
+    _add_computed_columns(df)
+    assert df["data_point_density"].iloc[0] == pytest.approx(0.2)
+    assert df["data_point_density"].iloc[1:].isna().all()  # missing points, missing area or zero area -> empty
 
 
 def test_sources_unique() -> None:

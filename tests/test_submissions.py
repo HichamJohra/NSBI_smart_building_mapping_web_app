@@ -61,6 +61,8 @@ def test_maintainer_columns_not_contributed() -> None:
     cols = sub.contributed_columns()
     assert "building_id" not in cols
     assert "validation_status" not in cols
+    assert "data_point_density" not in cols  # computed by the app
+    assert "n_data_points" in cols
     assert set(sub.REQUIRED) <= set(cols)
 
 

@@ -93,6 +93,17 @@ class Dataset:
 
 _cache: Dataset | None = None
 
+# Columns computed from other columns when the dataset is loaded (not stored in the Excel file, not contributed)
+COMPUTED_COLUMNS = {"data_point_density"}
+
+
+def _add_computed_columns(b: pd.DataFrame) -> None:
+    """Add the computed columns: data point density = BMS data points / floor area (empty when either is missing)."""
+    if "n_data_points" in b.columns and "floor_area_m2" in b.columns:
+        points = pd.to_numeric(b["n_data_points"], errors="coerce")
+        area = pd.to_numeric(b["floor_area_m2"], errors="coerce")
+        b["data_point_density"] = (points / area.where(area > 0)).astype(float)
+
 
 def get_data() -> Dataset:
     """Return the dataset, reloading it if the Excel file was modified."""
@@ -106,6 +117,7 @@ def get_data() -> Dataset:
         if "short_name" not in b.columns:
             b["short_name"] = b["building_id"]
         b["short_name"] = b["short_name"].fillna(b["building_id"]).astype(str)
+        _add_computed_columns(b)
         d = sheets.get("data_dictionary", pd.DataFrame(columns=["column", "label", "unit", "group", "dtype"]))
         d = d[d["column"].isin(b.columns)].fillna("")
         _cache = Dataset(
@@ -248,6 +260,8 @@ def fmt(col: str, value) -> str:
             return f"{value:,.0f} m²".replace(",", " ")
         if u == "°":
             return f"{value:.5f}°"
+        if u == "points/m²":
+            return f"{value:.3f} points/m²"
         if float(value).is_integer():
             return f"{int(value)}"
         return f"{value:.2f}"

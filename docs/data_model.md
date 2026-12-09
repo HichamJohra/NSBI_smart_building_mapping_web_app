@@ -18,7 +18,7 @@ All data is in `data/smart_buildings_dataset.xlsx`. The app reads it with `compo
 |---|---|
 | Identity | `building_id` (unique key), `short_name`, `building_name`, `owner_partner` |
 | Location | `address`, `city`, `municipality`, `county`, `country`, `latitude`, `longitude`, `location_precision`, `ashrae_climate_zone` |
-| Building | `building_type`, `building_category`, `floor_area_category`, `floor_area_m2`, `construction_period`, `construction_year`, `latest_renovation_year`, `reference_year`, `reference_year_estimated`, `n_sri_domains_assessed`, `epc_label` |
+| Building | `building_type`, `building_category`, `floor_area_category`, `floor_area_m2`, `construction_period`, `construction_year`, `latest_renovation_year`, `reference_year`, `reference_year_estimated`, `n_sri_domains_assessed`, `n_data_points`, `data_point_density` (computed), `epc_label` |
 | Building performance (26) | `performance_reference_year`, energy use intensities (`primary_energy_kwh_m2yr`, `final_energy_kwh_m2yr`, `electricity_use_kwh_m2yr`, …), demands and peak loads (`…_w_m2`), renewables and grid exchange, carbon (`operational_carbon_kgco2e_m2yr`, `embodied_carbon_kgco2e_m2`, `whole_life_carbon_kgco2e_m2` with `whole_life_carbon_study_period_years`, …), water, U-value, operating cost, occupant satisfaction. Intensities are per m² of conditioned floor area |
 | SRI | `sri_total_pct`, `sri_class`, `sri_kf1_building_pct`, `sri_kf2_user_pct`, `sri_kf3_grid_pct` |
 | SRI impact criteria (7) | `sri_impact_<energy_efficiency, energy_flexibility, comfort, convenience, health_wellbeing, maintenance, information>_pct` |
@@ -26,6 +26,15 @@ All data is in `data/smart_buildings_dataset.xlsx`. The app reads it with `compo
 | Smart by Powerhouse | `sbp_level`, `sbp_<topic>_level`, `sbp_<topic>_pct` for 5 topics |
 | Metadata | `smartness_assessment_year`, `sri_method`, `sbp_tool`, `detail_available`, `validation_status`, `notes` |
 | References | `main_reference`, `main_reference_url`, `building_info_reference`, `building_info_reference_url`, `performance_info_reference`, `performance_info_reference_url` |
+
+### BMS data points
+
+- `n_data_points`: number of data points of the building management / automation system (BMS/BACS): sensors,
+  meters, actuators and set points. Filled in only where a source reports it.
+- `data_point_density`: data points per m² of floor area (`n_data_points` ÷ `floor_area_m2`). It is **computed when
+  the dataset is loaded** (`components/data.py::_add_computed_columns`), so it is not a column of the Excel file and
+  is not asked on the Contribute page; it has a `data_dictionary` row like any other parameter. Empty when either
+  value is missing.
 
 ### Climate zone and validation status
 
