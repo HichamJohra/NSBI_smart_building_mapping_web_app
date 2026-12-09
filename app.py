@@ -31,7 +31,9 @@ LOGOS = [
 
 def navbar() -> html.Header:
     links = [
-        dcc.Link(page["name"], href=page["relative_path"], className="nav-link") for page in dash.page_registry.values()
+        dcc.Link(page["name"], href=page["relative_path"], className="nav-link")
+        for page in dash.page_registry.values()
+        if page.get("nav", True)  # nav=False: page reachable by URL but not listed (the home page "/" alias)
     ]
     logos = [
         html.A(
@@ -52,7 +54,7 @@ def navbar() -> html.Header:
     )
 
 
-# Per-tab memory of the dashboard filter rows (the rows are created dynamically, so Dash's built-in
+# Per-tab memory of the Overview filter rows (the rows are created dynamically, so Dash's built-in
 # persistence cannot restore them). storage_type="session" = the browser's sessionStorage: kept while moving
 # between pages and on reload, separate for every browser tab and every user, cleared when the tab is closed.
 # Simple dropdowns use Dash persistence (components.ui.PERSIST), which uses the same sessionStorage.

@@ -10,8 +10,8 @@ import pytest
 
 from components.data import get_data
 
-PAGES = {
-    "/": "Dashboard",
+PAGES = {  # pages listed in the navigation bar
+    "/overview": "Overview",
     "/building": "Building detail",
     "/compare": "Compare smartness",
     "/contribute": "Contribute data",
@@ -34,8 +34,20 @@ def test_wsgi_entry_point(dash_app: Any) -> None:
 def test_all_pages_registered(dash_app: Any) -> None:
     import dash
 
-    registered = {p["path"]: p["name"] for p in dash.page_registry.values()}
-    assert registered == PAGES
+    in_nav = {p["path"]: p["name"] for p in dash.page_registry.values() if p.get("nav", True)}
+    assert in_nav == PAGES
+
+
+def test_home_is_the_overview_page(dash_app: Any) -> None:
+    import dash
+
+    from pages import home
+
+    by_path = {p["path"]: p for p in dash.page_registry.values()}
+    assert by_path["/"]["layout"] is home.layout  # "/" shows the Overview page
+    assert by_path["/"]["name"] == "Overview"
+    assert by_path["/"].get("nav") is False  # not listed twice in the navigation bar
+    assert dash_app.server.test_client().get("/").status_code == 200
 
 
 def test_layouts_build(dash_app: Any) -> None:

@@ -1,4 +1,4 @@
-"""Main dashboard: filters, bubble map, statistics, XY correlation plot and full dataset table."""
+"""Overview page (also the home page "/"): filters, bubble map, statistics, XY correlation plot and dataset table."""
 
 from typing import Any
 
@@ -23,7 +23,8 @@ from components.data import (
 from components.figures import map_figure, scatter_figure
 from components.ui import PERSIST, card, control, graph, kpi
 
-dash.register_page(__name__, path="/", name="Dashboard", order=0, title="Dashboard · NSBI Smart Buildings")
+PAGE_TITLE = "Overview · NSBI Smart Buildings"
+dash.register_page(__name__, path="/overview", name="Overview", order=0, title=PAGE_TITLE)
 
 BASEMAPS = [
     {"label": "Light (Carto Positron)", "value": "carto-positron"},
@@ -386,6 +387,11 @@ def layout(**_):
     )
 
 
+# Home page "/": the same Overview page (same layout, same callbacks), so "/" and "/overview" show the same content.
+# nav=False keeps it out of the navigation bar (app.py), which links to "/overview" only.
+dash.register_page("pages.home_root", path="/", name="Overview", order=0, title=PAGE_TITLE, layout=layout, nav=False)
+
+
 # ----------------------------------------------------------------- callbacks: filter rows
 def _range_config(col: str | None) -> tuple[Any, ...]:
     if not col:
@@ -497,7 +503,7 @@ RESTORED_BASE = 100  # index base of restored filter rows
     prevent_initial_call="initial_duplicate",
 )
 def _restore_filters(_, memory):
-    """When the dashboard opens, rebuild the filter rows saved in this tab's session memory."""
+    """When the Overview page opens, rebuild the filter rows saved in this tab's session memory."""
     if not memory:
         return no_update, no_update
     cats = memory.get("cat") or []

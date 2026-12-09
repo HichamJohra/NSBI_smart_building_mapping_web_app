@@ -6,7 +6,8 @@ discovered automatically from the `pages/` folder; shared logic lives in `compon
 ```
 app.py                  Dash app, navigation bar, page container (entry point; server = app.server)
 pages/                  one module per page, each calls dash.register_page(...)
-  home.py               "/"          Dashboard: KPIs, dynamic filters, bubble map, statistics, XY explorer, data table
+  home.py               "/overview"  Overview (also the home page "/"): KPIs, dynamic filters, bubble map, statistics,
+                                     XY explorer, data table
   building.py           "/building"  Building detail (query string ?building_id=...)
   compare.py            "/compare"   Compare 2–6 buildings
   contribute.py         "/contribute" Contribute data (form / Excel template upload)
@@ -37,7 +38,7 @@ docs/                   documentation and the project graph explorer
 4. **Pages** – each page defines `layout(**query_params)` (a function, so dropdown options are rebuilt on
    every page load) and its callbacks with `@callback`.
 
-## Dashboard data flow (pages/home.py)
+## Overview data flow (pages/home.py)
 
 All filters feed a single callback, `_filter()`, which stores the ids of the matching buildings in a
 `dcc.Store` (`#db-ids`). Every view (KPI cards, statistics cards, map, scatter, table) listens to that store,
@@ -98,10 +99,10 @@ Selections are kept when moving between pages or reloading, using the browser's 
 
 - Simple controls (map and plot dropdowns, statistics cards, table search, building / compare selections) use
   Dash persistence: `**PERSIST` from `components/ui.py` (`persistence=True, persistence_type="session"`).
-- The dynamic filter rows of the dashboard cannot be restored by persistence (they are created by callbacks), so
+- The dynamic filter rows of the Overview page cannot be restored by persistence (they are created by callbacks), so
   they are saved in `dcc.Store(id="mem-db-filters", storage_type="session")` in `app.py`:
   `_save_filters()` writes the rows (parameter + values / range) on every change, and `_restore_filters()` rebuilds
-  them when the dashboard opens (triggered by `dcc.Store(id="db-init")`).
+  them when the Overview page opens (triggered by `dcc.Store(id="db-init")`).
 
 sessionStorage lives only in the browser: it is separate for every tab (two tabs never share selections, except
 a tab created with "Duplicate tab", which starts as a copy), separate for every user and browser, never stored on
@@ -109,10 +110,12 @@ the server, and cleared when the tab is closed. "Reset filters" also resets the 
 
 ## Conventions
 
-- Component ids are prefixed per page: `db-` (dashboard), `bd-` (building detail), `cmp-` (compare).
+- Component ids are prefixed per page: `db-` (Overview), `bd-` (building detail), `cmp-` (compare).
   Pattern-matching ids use a `type` key (`catf-…`, `numf-…`, `stat-…`) and an integer `index`.
 - Callback functions are private (`_name`) and live in the page module that owns the components.
 - Percentages are stored 0–100; SbP levels on the −2…4 scale; missing = empty cell (NaN), never 0.
 - Adding a page: create `pages/<name>.py` with `dash.register_page(__name__, path=..., name=..., order=...)`
-  and a `layout()` function. It appears in the navigation bar automatically.
+  and a `layout()` function. It appears in the navigation bar automatically (unless registered with `nav=False`).
+- Home page: `pages/home.py` registers the Overview page twice, at `/overview` (in the navigation bar) and at `/`
+  (`nav=False`, same `layout` function and callbacks), so both URLs show the same page.
 - Adding a figure type: add a builder in `components/figures.py`, call it from a page callback.
