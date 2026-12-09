@@ -8,9 +8,18 @@ import textwrap
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from plotly.colors import qualitative
+from plotly.colors import qualitative, sample_colorscale
 
-from components.data import columns_for, fmt, is_numeric, label, sbp_level_name, sort_categories
+from components.data import (
+    CATEGORY_ORDER,
+    ORDINAL_AZ,
+    columns_for,
+    fmt,
+    is_numeric,
+    label,
+    sbp_level_name,
+    sort_categories,
+)
 
 ACCENT = "#1f4e79"
 NA_GREY = "#b0b7c3"
@@ -281,6 +290,131 @@ def scatter_figure(
 
 
 # ----------------------------------------------------------------- single-building / comparison charts
+# ----------------------------------------------------------------- distribution of one parameter
+DIST_BINS = 10  # numeric parameters with more distinct values are grouped in this many equal-width classes
+DIST_MAX_CATEGORIES = 15  # further categories are grouped as "Other"
+NA_LABEL = "n/a"
+
+
+def _round_edge(x: float, step: float) -> str:
+    """Bin edge as short text, with just enough decimals for the bin width."""
+    decimals = max(0, 1 - math.floor(math.log10(step))) if step > 0 else 0
+    if abs(x) < 10000:  # no thousands separator for years and small numbers
+        return f"{x:.{decimals}f}"
+    return f"{x:,.{decimals}f}".replace(",", " ")
+
+
+def _short(text: str, n: int = 40) -> str:
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def distribution_counts(df: pd.DataFrame, col: str) -> pd.Series:
+    """Number of buildings per category (categorical) or per class (numeric), in display order; 'n/a' = no value.
+
+    Numeric parameters with at most DIST_BINS distinct values keep their values; otherwise they are grouped in
+    DIST_BINS equal-width classes between the minimum and the maximum. Categories without a natural order are
+    sorted by decreasing count, and the smallest ones beyond DIST_MAX_CATEGORIES are grouped as 'Other'.
+    """
+    values = df[col]
+    n_missing = int(values.isna().sum())
+    v = values.dropna()
+    if is_numeric(col):
+        v = pd.to_numeric(v, errors="coerce").dropna().astype(float)
+        uniq = np.sort(v.unique())
+        if len(uniq) <= DIST_BINS:
+            counts = v.value_counts().reindex(uniq)
+            counts.index = [fmt(col, x) for x in uniq]
+        else:
+            lo, hi = float(uniq[0]), float(uniq[-1])
+            edges = np.linspace(lo, hi, DIST_BINS + 1)
+            step = (hi - lo) / DIST_BINS
+            idx = np.minimum(((v - lo) / step).astype(int), DIST_BINS - 1)
+            counts = idx.value_counts().reindex(range(DIST_BINS), fill_value=0)
+            counts.index = [
+                f"{_round_edge(edges[i], step)} – {_round_edge(edges[i + 1], step)}" for i in range(DIST_BINS)
+            ]
+    else:
+        counts = v.astype(str).value_counts()
+        if col in CATEGORY_ORDER or col in ORDINAL_AZ:
+            counts = counts.reindex(sort_categories(col, counts.index))
+        if len(counts) > DIST_MAX_CATEGORIES:
+            keep = counts.sort_values(ascending=False).index[: DIST_MAX_CATEGORIES - 1]
+            other = counts[~counts.index.isin(keep)]
+            counts = counts[counts.index.isin(keep)]
+            counts[f"Other ({len(other)} categories)"] = int(other.sum())
+    counts = counts.astype(int)
+    if n_missing:
+        counts[NA_LABEL] = n_missing
+    return counts
+
+
+def distribution_figures(
+    df: pd.DataFrame, col: str | None, colorscale: str = "Viridis", height: int = 400
+) -> tuple[go.Figure, go.Figure]:
+    """Bar chart (number of buildings) and donut chart (share in %) of one parameter, with the same colours."""
+    if not col or col not in df.columns or df.empty:
+        msg = "Choose a parameter" if not col else "No buildings match the current filters."
+        return empty_figure(msg, height), empty_figure(msg, height)
+    counts = distribution_counts(df, col)
+    graded = [c for c in counts.index if c != NA_LABEL]
+    colors = sample_colorscale(colorscale, list(np.linspace(0, 1, len(graded)))) if len(graded) > 1 else [ACCENT]
+    color_of = dict(zip(graded, colors))
+    color_of[NA_LABEL] = NA_GREY
+    full = list(counts.index)
+    labels = [_short(str(c)) for c in full]  # long categories (e.g. references) shortened on axes and legend
+    if len(set(labels)) < len(labels):  # two categories shortened to the same text: keep them apart
+        labels = [f"{lab} ({i + 1})" for i, lab in enumerate(labels)]
+    marker_colors = [color_of[c] for c in full]
+    name = label(col)
+
+    bars = go.Figure(
+        go.Bar(
+            x=labels,
+            y=counts.values,
+            customdata=full,
+            marker_color=marker_colors,
+            text=counts.values,
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="%{customdata}<br>%{y} building(s)<extra></extra>",
+        )
+    )
+    bars.update_layout(
+        height=height,
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        margin=dict(l=60, r=20, t=30, b=90),
+        xaxis=dict(title=dict(text=name), type="category", tickangle=-30 if len(labels) > 6 else 0),
+        yaxis=dict(title=dict(text="Number of buildings (n)"), gridcolor="#e5e8ee", rangemode="tozero"),
+        showlegend=False,
+    )
+
+    pie = go.Figure(
+        go.Pie(
+            labels=labels,
+            values=counts.values,
+            customdata=full,
+            hole=0.55,
+            sort=False,
+            direction="clockwise",
+            marker=dict(colors=marker_colors, line=dict(color="white", width=1)),
+            textinfo="percent",
+            textposition="inside",
+            insidetextorientation="horizontal",
+            hovertemplate="%{customdata}<br>%{value} building(s) · %{percent}<extra></extra>",
+        )
+    )
+    pie.update_layout(
+        height=height,
+        paper_bgcolor="white",
+        margin=dict(l=10, r=10, t=30, b=10),
+        legend=dict(title=dict(text=f"<b>{name}</b>"), orientation="v", x=1.02, y=0.5, yanchor="middle"),
+        annotations=[dict(text=f"n = {int(counts.sum())}", showarrow=False, font=dict(size=15), x=0.5, y=0.5)],
+        uniformtext=dict(minsize=9, mode="hide"),
+    )
+    return bars, pie
+
+
 def bar_scores(row: pd.Series, cols: list[str], title: str, unit_range=(-50, 100), height=340) -> go.Figure:
     cols = [c for c in cols if c in row.index]
     vals = [row[c] for c in cols]

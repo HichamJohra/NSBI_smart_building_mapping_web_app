@@ -10,8 +10,8 @@ import pytest
 
 from components.data import get_data
 
-PAGES = {
-    "/": "Dashboard",
+PAGES = {  # pages listed in the navigation bar
+    "/overview": "Overview",
     "/building": "Building detail",
     "/compare": "Compare smartness",
     "/contribute": "Contribute data",
@@ -34,8 +34,20 @@ def test_wsgi_entry_point(dash_app: Any) -> None:
 def test_all_pages_registered(dash_app: Any) -> None:
     import dash
 
-    registered = {p["path"]: p["name"] for p in dash.page_registry.values()}
-    assert registered == PAGES
+    in_nav = {p["path"]: p["name"] for p in dash.page_registry.values() if p.get("nav", True)}
+    assert in_nav == PAGES
+
+
+def test_home_is_the_overview_page(dash_app: Any) -> None:
+    import dash
+
+    from pages import home
+
+    by_path = {p["path"]: p for p in dash.page_registry.values()}
+    assert by_path["/"]["layout"] is home.layout  # "/" shows the Overview page
+    assert by_path["/"]["name"] == "Overview"
+    assert by_path["/"].get("nav") is False  # not listed twice in the navigation bar
+    assert dash_app.server.test_client().get("/").status_code == 200
 
 
 def test_layouts_build(dash_app: Any) -> None:
@@ -94,6 +106,28 @@ def test_default_map_and_scatter_figures(ids: list[str]) -> None:
     fig, _stats = home._scatter(ids, "reference_year", "sri_total_pct", "building_category", ["trend"])
     assert isinstance(fig, go.Figure)
     assert len(fig.data) > 0
+
+
+@pytest.mark.parametrize("col", ["building_category", "sri_total_pct", "construction_period", "country"])
+def test_distribution_card(ids: list[str], col: str) -> None:
+    from components.figures import DIST_BINS, DIST_MAX_CATEGORIES, distribution_counts
+    from pages import home
+
+    assert col in home._distribution_columns()
+    bars, pie = home._distribution(ids, col, "Viridis")
+    assert isinstance(bars, go.Figure)
+    assert isinstance(pie, go.Figure)
+    counts = distribution_counts(get_data().buildings, col)
+    assert counts.sum() == len(ids)  # every building counted once (incl. 'n/a')
+    assert len(counts) <= max(DIST_BINS, DIST_MAX_CATEGORIES) + 1
+
+
+def test_distribution_excludes_free_text(dash_app: Any) -> None:
+    from pages import home
+
+    cols = home._distribution_columns()
+    assert "notes" not in cols
+    assert "building_name" not in cols
 
 
 @pytest.mark.parametrize("color", [None, "building_category", "sbp_level", "validation_status"])

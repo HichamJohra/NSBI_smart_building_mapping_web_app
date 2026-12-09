@@ -43,6 +43,7 @@ from openpyxl.xml import DEFUSEDXML  # True when defusedxml is installed: openpy
 from components.data import (
     ASHRAE_ZONE_CODES,
     ASHRAE_ZONE_LABELS,
+    COMPUTED_COLUMNS,
     all_columns,
     description,
     get_data,
@@ -79,8 +80,8 @@ RESULT_GROUPS = [
     "Smart by Powerhouse topics",
     "Building performance",
 ]
-# Columns not offered to contributors (assigned by the maintainer)
-NOT_CONTRIBUTED = {"building_id", "validation_status"}
+# Columns not offered to contributors (assigned by the maintainer, or computed by the app)
+NOT_CONTRIBUTED = {"building_id", "validation_status", *COMPUTED_COLUMNS}
 # Categorical columns that only accept a fixed list of values (compared case-insensitively, stored as listed)
 ALLOWED_VALUES = {"ashrae_climate_zone": ASHRAE_ZONE_LABELS}
 # Accepted short forms, mapped to the stored value (e.g. climate zone code "6a" -> "6A (Cold – Humid)")

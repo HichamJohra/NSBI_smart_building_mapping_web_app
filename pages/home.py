@@ -1,4 +1,4 @@
-"""Main dashboard: filters, bubble map, statistics, XY correlation plot and full dataset table."""
+"""Overview page (also the home page "/"): filters, bubble map, statistics, XY correlation plot and dataset table."""
 
 from typing import Any
 
@@ -20,10 +20,11 @@ from components.data import (
     tooltip,
     unit,
 )
-from components.figures import map_figure, scatter_figure
+from components.figures import distribution_figures, map_figure, scatter_figure
 from components.ui import PERSIST, card, control, graph, kpi
 
-dash.register_page(__name__, path="/", name="Dashboard", order=0, title="Dashboard · NSBI Smart Buildings")
+PAGE_TITLE = "Overview · NSBI Smart Buildings"
+dash.register_page(__name__, path="/overview", name="Overview", order=0, title=PAGE_TITLE)
 
 BASEMAPS = [
     {"label": "Light (Carto Positron)", "value": "carto-positron"},
@@ -68,6 +69,16 @@ def _pick(preferred: str | None, options: list[str], fallback_index: int = 0) ->
     if preferred in options:
         return preferred
     return options[fallback_index] if len(options) > fallback_index else (options[0] if options else None)
+
+
+def _distribution_columns() -> list[str]:
+    """Parameters offered in the distribution card: numeric and categorical ones (free text such as names or notes
+    would give one category per building)."""
+    d = get_data().dictionary
+    dtypes = dict(zip(d["column"], d["dtype"]))
+    return [
+        c for c in columns_for("distribution", include_empty=True) if is_numeric(c) or dtypes.get(c) == "categorical"
+    ]
 
 
 def _cat_values(col: str | None) -> list[Any]:
@@ -216,7 +227,7 @@ def layout(**_):
             ),
         ],
         title="Filters",
-        subtitle="Filters apply to the map, the statistics, the correlation plot and the table. All filters are "
+        subtitle="Filters apply to the map, the statistics, the distribution, the correlation plot and the table. All filters are "
         "combined (AND). Buildings without a value for a numeric filter parameter are excluded while "
         "that filter is active.",
     )
@@ -270,6 +281,32 @@ def layout(**_):
         ],
         title="Map of smart buildings",
         subtitle="Bubble size and colour show the selected parameters. Hover for details; scroll to zoom.",
+    )
+
+    dist_cols = _distribution_columns()
+    dist_card = card(
+        [
+            html.Div(
+                className="grid-4",
+                children=[
+                    control(
+                        "Parameter",
+                        dcc.Dropdown(
+                            id="db-dist-param",
+                            options=dropdown_options(dist_cols),
+                            value=_pick("building_category", dist_cols),
+                            clearable=False,
+                            **PERSIST,
+                        ),
+                    ),
+                ],
+            ),
+            html.Div(className="grid-2", children=[graph("db-dist-bars"), graph("db-dist-pie")]),
+        ],
+        title="Distribution of a parameter",
+        subtitle="Number of buildings (bars) and share in % (ring) per category of the selected parameter. Numeric "
+        "parameters are grouped in 10 classes of equal width; 'n/a' = no value. Colours follow the map's colour "
+        "scale. Computed on the filtered buildings.",
     )
 
     scatter_card = card(
@@ -378,12 +415,18 @@ def layout(**_):
             ),
             filters,
             map_card,
+            dist_card,
             scatter_card,
             table_card,
             dcc.Store(id="db-ids"),
             dcc.Store(id="db-init", data=True),  # fires once when the page is opened -> restores the filter rows
         ]
     )
+
+
+# Home page "/": the same Overview page (same layout, same callbacks), so "/" and "/overview" show the same content.
+# nav=False keeps it out of the navigation bar (app.py), which links to "/overview" only.
+dash.register_page("pages.home_root", path="/", name="Overview", order=0, title=PAGE_TITLE, layout=layout, nav=False)
 
 
 # ----------------------------------------------------------------- callbacks: filter rows
@@ -497,7 +540,7 @@ RESTORED_BASE = 100  # index base of restored filter rows
     prevent_initial_call="initial_duplicate",
 )
 def _restore_filters(_, memory):
-    """When the dashboard opens, rebuild the filter rows saved in this tab's session memory."""
+    """When the Overview page opens, rebuild the filter rows saved in this tab's session memory."""
     if not memory:
         return no_update, no_update
     cats = memory.get("cat") or []
@@ -632,6 +675,17 @@ def _scatter(ids, x, y, color, opts):
     opts = opts or []
     fig, stats = scatter_figure(_subset(ids), x, y, color, trendline="trend" in opts, show_labels="labels" in opts)
     return fig, stats
+
+
+@callback(
+    Output("db-dist-bars", "figure"),
+    Output("db-dist-pie", "figure"),
+    Input("db-ids", "data"),
+    Input("db-dist-param", "value"),
+    Input("db-cscale", "value"),
+)
+def _distribution(ids, col, cscale):
+    return distribution_figures(_subset(ids), col, colorscale=cscale or "Viridis")
 
 
 @callback(Output("db-grid", "rowData"), Input("db-ids", "data"))

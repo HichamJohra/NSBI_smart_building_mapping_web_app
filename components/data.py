@@ -73,7 +73,14 @@ VALIDATION_STATUSES = [
 VALIDATION_STATUS_VALUES = [s[0] for s in VALIDATION_STATUSES]
 
 # Categorical parameters with a natural order (used for filter lists, legends and colours instead of A–Z)
-CATEGORY_ORDER = {"ashrae_climate_zone": ASHRAE_ZONE_LABELS, "validation_status": VALIDATION_STATUS_VALUES}
+CATEGORY_ORDER = {
+    "ashrae_climate_zone": ASHRAE_ZONE_LABELS,
+    "validation_status": VALIDATION_STATUS_VALUES,
+    "construction_period": ["Before 1960", "1960–1990", "1990–2000", "2000–2010", "After 2010"],
+    "floor_area_category": ["< 1 000 m²", "1 000 – 10 000 m²", "10 000 – 25 000 m²", "> 25 000 m²", "Not specified"],
+}
+# Categorical parameters whose A–Z order is already their natural order (e.g. Class 1 … Class 7, EPC A … G)
+ORDINAL_AZ = {"sri_class", "epc_label"}
 
 
 def sort_categories(col: str | None, values) -> list:
@@ -93,6 +100,17 @@ class Dataset:
 
 _cache: Dataset | None = None
 
+# Columns computed from other columns when the dataset is loaded (not stored in the Excel file, not contributed)
+COMPUTED_COLUMNS = {"data_point_density"}
+
+
+def _add_computed_columns(b: pd.DataFrame) -> None:
+    """Add the computed columns: data point density = BMS data points / floor area (empty when either is missing)."""
+    if "n_data_points" in b.columns and "floor_area_m2" in b.columns:
+        points = pd.to_numeric(b["n_data_points"], errors="coerce")
+        area = pd.to_numeric(b["floor_area_m2"], errors="coerce")
+        b["data_point_density"] = (points / area.where(area > 0)).astype(float)
+
 
 def get_data() -> Dataset:
     """Return the dataset, reloading it if the Excel file was modified."""
@@ -106,6 +124,7 @@ def get_data() -> Dataset:
         if "short_name" not in b.columns:
             b["short_name"] = b["building_id"]
         b["short_name"] = b["short_name"].fillna(b["building_id"]).astype(str)
+        _add_computed_columns(b)
         d = sheets.get("data_dictionary", pd.DataFrame(columns=["column", "label", "unit", "group", "dtype"]))
         d = d[d["column"].isin(b.columns)].fillna("")
         _cache = Dataset(
@@ -248,6 +267,8 @@ def fmt(col: str, value) -> str:
             return f"{value:,.0f} m²".replace(",", " ")
         if u == "°":
             return f"{value:.5f}°"
+        if u == "points/m²":
+            return f"{value:.3f} points/m²"
         if float(value).is_integer():
             return f"{int(value)}"
         return f"{value:.2f}"
