@@ -158,6 +158,17 @@ Write the description so that a user unfamiliar with the frameworks understands 
   - ECS-03, EC SRI case study n°3 (office and research centre, Aix-en-Provence).
   - CEB-041: floor area set to 10 252 m² and notes give the earlier assessment of the same building by Vigna et al.
     (2020, *Energies* 13, 2796).
+- 108 buildings of round 3 (Dec 2026). Missing location, age or size are filled with best estimates and the
+  limitation is stated in `notes` (status `Incomplete`):
+  - STY-01…59, Garzia et al. (2024): SRI v4.4 per building read from the vector data of Fig. 6 (v2.0 value in
+    `sri_method`); category known, floor area, construction period and position estimated from the published
+    sample statistics (random town in South Tyrol, split by Italian climate zone E/F as in the paper).
+  - UZA-01…25, University of Zaragoza master's thesis (2024): named buildings with year, floor area, SRI (method A),
+    key functionalities, impacts and domains; positions at campus level.
+  - CYT-*, Cyprus SRI test phase (Smart-Ready-Go, 2024): 18 of 20 cases (case 5 has no score, case 14 is CEB-005,
+    added as a note); location at town, district or country level.
+  - GDN-01…03 (GUARDIANS, Tuscany), RSK-01 (RE-SKIN, Milan, after retrofit) and SMS-01/02 (SMARTeeSTORY, expected
+    scores after the interventions; CEB-029 notes give the expected Delft score).
   - Country-level positions get no ASHRAE zone, except when one zone covers the whole country (Denmark); the notes
     then say so (checked by `test_country_level_positions_have_no_climate_zone`).
 

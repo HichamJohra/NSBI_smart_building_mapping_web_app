@@ -33,3 +33,6 @@ desktop.ini
 # Data contributions (stored by the app locally / downloaded with tools/fetch_submissions.py)
 submissions/
 downloaded_submissions/
+
+# Local working folder (raw inputs, scripts, backups, private notes)
+Working_folder_gitignore/

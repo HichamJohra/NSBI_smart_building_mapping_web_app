@@ -77,4 +77,7 @@ buildings (42 non-residential, 50 residential) from the SRI datasets of Caracci 
 (Energistyrelsen, 2022), 8 of the Austrian test phase (AEE INTEC, 2022), 10 public buildings in Alicante province
 (SRI-UMH reports), 3 LEED Platinum buildings (Delavar et al., CIB WBC 2025), 2 Helsinki buildings (ERKKI project),
 3 education buildings in Kanta-Häme (Siponen, 2025), 1 Cardiff University zone (Mustafa et al., 2026, *Building
-and Environment* 296) and EC SRI case study n°3 (Aix-en-Provence). 305 buildings in total.
+and Environment* 296) and EC SRI case study n°3 (Aix-en-Provence). Round 3: 59 high-performance buildings in South
+Tyrol (Garzia et al., 2024, *Energy and Buildings* 321), 25 University of Zaragoza buildings (master's thesis,
+2024), 18 buildings of the Cyprus SRI test phase (Mendeley dataset, 2025), 3 GUARDIANS case studies (Tuscany),
+1 RE-SKIN deep retrofit (Milan) and 2 SMARTeeSTORY heritage buildings (expected scores). 413 buildings in total.
