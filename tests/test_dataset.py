@@ -126,8 +126,11 @@ def test_controlled_vocabularies(buildings: pd.DataFrame) -> None:
 
 
 def test_country_level_positions_have_no_climate_zone(buildings: pd.DataFrame) -> None:
+    # Exception: a zone that applies to the whole country (all its ASHRAE stations share it, e.g. Denmark = 5A),
+    # which the notes must say explicitly.
     country_only = buildings[buildings["location_precision"] == "Anonymised (country only)"]
-    assert country_only["ashrae_climate_zone"].isna().all()
+    whole_country = country_only["notes"].fillna("").str.contains("applies to the whole country")
+    assert country_only.loc[~whole_country, "ashrae_climate_zone"].isna().all()
 
 
 def test_text_values_trimmed(buildings: pd.DataFrame, dictionary: pd.DataFrame) -> None:

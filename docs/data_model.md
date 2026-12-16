@@ -134,5 +134,31 @@ Write the description so that a user unfamiliar with the frameworks understands 
   around the town, or within the region or country; status `Incomplete` when only the region, city or country is known).
 - The same datasets and the TIMEPAC D2.4 Annex A2 factsheets completed AVE-B01…B10 (floor area, energy label,
   impact and domain scores) and TPC-AT09, HR01, CY03, IT15, SI02, ES03 (region, floor area, energy, impacts, domains).
+- 147 buildings from public web sources and reports (Dec 2026, status `Extracted by AI`, or `Incomplete` when only
+  the country, region or city is known):
+  - FIM-01…93 (without 27), Finnish SRI test phase run by Motiva (2023), from Appendix A of Li (2024, Aalto
+    master's thesis): building type, area and construction-period bins, condition, town, SRI total, 7 impacts and
+    9 domains. Positions spread around the town centre (status `Incomplete`). Case NO. 27 is Tripla (CIB-03).
+  - DKT-01…27, Danish SRI test phase (Teknologisk Institut for Energistyrelsen, 2022): SRI total (method B; method A
+    for single-family houses in `sri_method`), construction year and systems from Annex 1, floor area estimated from
+    the published bins. Placed at random within Denmark; ASHRAE zone 5A (Copenhagen; all Danish stations are 5A).
+  - AEE-01…08, Austrian SRI test phase (AEE INTEC et al., 2022): offices and education buildings with year, gross
+    floor area and systems; SRI EC total and 7 impacts read from charts. Placed at random within Austria (no zone).
+  - UMH-01…10, SRI-UMH reports (Universidad Miguel Hernández, 2022–2023): 10 public buildings in Alicante province
+    with address, area, year, EPC, SRI total, key functionalities, 7 impacts and 9 domains; the SRI after the
+    proposed improvements is in `notes`.
+  - CIB-01…03, Delavar et al. (2025, CIB World Building Congress): David Brower Center (Berkeley), Sello (Espoo),
+    Tripla (Helsinki), all LEED Platinum, with the impact and domain scores given as numbers in the paper.
+  - ERK-01, ERK-02, ERKKI project (Forum Virium Helsinki, 2026): Yrjönkatu Swimming Hall (after renovation) and
+    Maunula House, totals only.
+  - SIP-01…03, Siponen (2025, Xamk thesis): three anonymised education buildings in Kanta-Häme; key functionalities,
+    impacts, domains and the domain × impact matrix (`sri_detailed`).
+  - CDF-01, Mustafa et al. (2026, *Building and Environment* 296, 114496): one zone of Cardiff University's Queen's
+    Buildings.
+  - ECS-03, EC SRI case study n°3 (office and research centre, Aix-en-Provence).
+  - CEB-041: floor area set to 10 252 m² and notes give the earlier assessment of the same building by Vigna et al.
+    (2020, *Energies* 13, 2796).
+  - Country-level positions get no ASHRAE zone, except when one zone covers the whole country (Denmark); the notes
+    then say so (checked by `test_country_level_positions_have_no_climate_zone`).
 
 Map positions marked *approximate* or *anonymised* in `location_precision` are not exact building locations.

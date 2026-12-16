@@ -72,4 +72,9 @@ H2020 ARV project (Oslo, Trento, Karviná; ARV D8.4, 2026), 1 European Commissio
 Luxembourg), 36 buildings of the H2020 TIMEPAC project (D2.4, 2023; Austria, Croatia, Cyprus, Italy, Slovenia,
 Spain), 9 pilots of the Horizon Europe SmartLivingEPC project (D2.4; Greece, Cyprus, Estonia, Spain), and 92
 buildings (42 non-residential, 50 residential) from the SRI datasets of Caracci et al. (2026, *Energy & Buildings*
-358, 117215 and *Energies* 19, 4762), each referenced to its original study. 158 buildings in total.
+358, 117215 and *Energies* 19, 4762), each referenced to its original study. Added from public web sources
+(Dec 2026): 92 buildings of the Finnish SRI test phase (Motiva; Li, 2024), 27 of the Danish test phase
+(Energistyrelsen, 2022), 8 of the Austrian test phase (AEE INTEC, 2022), 10 public buildings in Alicante province
+(SRI-UMH reports), 3 LEED Platinum buildings (Delavar et al., CIB WBC 2025), 2 Helsinki buildings (ERKKI project),
+3 education buildings in Kanta-Häme (Siponen, 2025), 1 Cardiff University zone (Mustafa et al., 2026, *Building
+and Environment* 296) and EC SRI case study n°3 (Aix-en-Provence). 305 buildings in total.
