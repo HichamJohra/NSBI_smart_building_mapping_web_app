@@ -176,6 +176,8 @@ Write the description so that a user unfamiliar with the frameworks understands 
   the Jagiellonian University campus; bins only, area and year estimated; two phase-1 buildings identical to campus
   buildings dropped), TOR-02 (Via Nizza 26, Turin, after the 2023 retrofit), VAR-01 (Geotechnical Faculty, Varaždin)
   and COI-01 (DEEC, Coimbra; earlier version of the method).
+- Round 6: PDV-01 (detached house, province of Venice, anonymised) and PDV-02 (UniZEB living lab, Padova), totals
+  only (Zampieri 2026); UMA-01…05 (University of Málaga, Teatinos campus, totals only; Reyes Clemente 2025).
   - Country-level positions get no ASHRAE zone, except when one zone covers the whole country (Denmark); the notes
     then say so (checked by `test_country_level_positions_have_no_climate_zone`).
 

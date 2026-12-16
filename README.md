@@ -83,4 +83,5 @@ Tyrol (Garzia et al., 2024, *Energy and Buildings* 321), 25 University of Zarago
 1 RE-SKIN deep retrofit (Milan) and 2 SMARTeeSTORY heritage buildings (expected scores). Round 4: 2 Bulgarian
 SRI-ENACT examples, a nZEB residence in Turin and the Regione Lazio headquarters in Rome. Round 5: 20 buildings of
 the Polish SRI test phase (AGH/OTE project, Kraków), the Via Nizza 26 retrofit (Turin), the Geotechnical Faculty in
-Varaždin and the DEEC building in Coimbra. 440 buildings in total.
+Varaždin and the DEEC building in Coimbra. Round 6: a house near Venice and the UniZEB living lab (University of
+Padova), and 5 University of Málaga buildings. 447 buildings in total.
