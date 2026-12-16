@@ -169,6 +169,13 @@ Write the description so that a user unfamiliar with the frameworks understands 
     added as a note); location at town, district or country level.
   - GDN-01…03 (GUARDIANS, Tuscany), RSK-01 (RE-SKIN, Milan, after retrofit) and SMS-01/02 (SMARTeeSTORY, expected
     scores after the interventions; CEB-029 notes give the expected Delft score).
+- Round 4: BGE-01/02 (Bulgarian SRI-ENACT examples, REHVA Journal 01/2025), TOR-01 (nZEB residence, Turin, full
+  detail incl. domain × impact matrix; Di Rosa 2025 thesis) and ROM-01 (Regione Lazio headquarters, Rome; Mennin 2025
+  thesis).
+- Round 5: PLT-1xx / PLT-2xx (Polish SRI test phase, Kwasnowski 2024: 8 buildings of phase 1 around Kraków and 12 of
+  the Jagiellonian University campus; bins only, area and year estimated; two phase-1 buildings identical to campus
+  buildings dropped), TOR-02 (Via Nizza 26, Turin, after the 2023 retrofit), VAR-01 (Geotechnical Faculty, Varaždin)
+  and COI-01 (DEEC, Coimbra; earlier version of the method).
   - Country-level positions get no ASHRAE zone, except when one zone covers the whole country (Denmark); the notes
     then say so (checked by `test_country_level_positions_have_no_climate_zone`).
 

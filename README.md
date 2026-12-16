@@ -80,4 +80,7 @@ buildings (42 non-residential, 50 residential) from the SRI datasets of Caracci 
 and Environment* 296) and EC SRI case study n°3 (Aix-en-Provence). Round 3: 59 high-performance buildings in South
 Tyrol (Garzia et al., 2024, *Energy and Buildings* 321), 25 University of Zaragoza buildings (master's thesis,
 2024), 18 buildings of the Cyprus SRI test phase (Mendeley dataset, 2025), 3 GUARDIANS case studies (Tuscany),
-1 RE-SKIN deep retrofit (Milan) and 2 SMARTeeSTORY heritage buildings (expected scores). 413 buildings in total.
+1 RE-SKIN deep retrofit (Milan) and 2 SMARTeeSTORY heritage buildings (expected scores). Round 4: 2 Bulgarian
+SRI-ENACT examples, a nZEB residence in Turin and the Regione Lazio headquarters in Rome. Round 5: 20 buildings of
+the Polish SRI test phase (AGH/OTE project, Kraków), the Via Nizza 26 retrofit (Turin), the Geotechnical Faculty in
+Varaždin and the DEEC building in Coimbra. 440 buildings in total.
