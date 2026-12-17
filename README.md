@@ -84,4 +84,8 @@ Tyrol (Garzia et al., 2024, *Energy and Buildings* 321), 25 University of Zarago
 SRI-ENACT examples, a nZEB residence in Turin and the Regione Lazio headquarters in Rome. Round 5: 20 buildings of
 the Polish SRI test phase (AGH/OTE project, Kraków), the Via Nizza 26 retrofit (Turin), the Geotechnical Faculty in
 Varaždin and the DEEC building in Coimbra. Round 6: a house near Venice and the UniZEB living lab (University of
-Padova), and 5 University of Málaga buildings. 447 buildings in total.
+Padova), and 5 University of Málaga buildings. EC SRI case studies n°5 (Paris) and n°6 (Roquefort-les-Pins) are
+listed without scores until their factsheets are retrieved. EnergyVille I (Genk), the field case study of the 2019
+draft SRI method, is the first Belgian building. Round 10: 5 Czech SRI-ENACT pilots (SEVEn), the Raimondi building
+of Campus La Forgiatura (Milan), Eidet Omsorgssenter (COLLECTiEF; identified as Ålesund pilot B01 and merged) and
+3 Greek commercial buildings known from an abstract only. 459 buildings in total.

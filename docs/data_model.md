@@ -52,7 +52,8 @@ All data is in `data/smart_buildings_dataset.xlsx`. The app reads it with `compo
   `5A (Cool – Humid)`, `7 (Very Cold)`: a thermal number 0–8 (from heating degree-days HDD18 and cooling
   degree-days CDD10) plus a moisture letter A Humid / B Dry / C Marine (none for zones 7 and 8). Values are taken
   from the nearest representative weather station of ASHRAE 169-2020, Addendum a (2021), Table A-6 (source S11).
-  Allowed values: `components/data.py::ASHRAE_ZONE_LABELS`; contributors may also type only the code (e.g. `6a`).
+  Mountain stations (station elevation ≥ 1300 m, e.g. Passo Rolle, Brenner, Lysá hora, Praděd) are skipped and the
+  next nearest station is used; the notes name the skipped station. Allowed values: `components/data.py::ASHRAE_ZONE_LABELS`; contributors may also type only the code (e.g. `6a`).
 - `validation_status`: one of `Incomplete`, `Incorrect`, `Extracted by AI`, `Validated by AI`,
   `Validated by project/pilot owner`, `Validated by external human validator`
   (`components/data.py::VALIDATION_STATUSES`). Set by the maintainer, not by contributors. Currently `Extracted by AI`
@@ -178,6 +179,15 @@ Write the description so that a user unfamiliar with the frameworks understands 
   and COI-01 (DEEC, Coimbra; earlier version of the method).
 - Round 6: PDV-01 (detached house, province of Venice, anonymised) and PDV-02 (UniZEB living lab, Padova), totals
   only (Zampieri 2026); UMA-01…05 (University of Málaga, Teatinos campus, totals only; Reyes Clemente 2025).
+- ECS-05 (office, Paris, April 2026) and ECS-06 (office and manufacturing, Roquefort-les-Pins, June 2026): EC SRI case
+  studies identified from the communication kit; scores, area and year to be completed from the factsheets.
+- EVL-01 (EnergyVille I, Genk): field case study of the 2nd EU SRI technical study (2019 draft method, 77 %); impact
+  scores kept in the notes only because their order is not legible in the source; floor-area category estimated.
+- Round 10: CZS-01…05 (SRI-ENACT pilots assessed by SEVEn, 2024, totals only; CZS-01 and CZS-03 are design states
+  after planned modernisation), FGM-01 (Raimondi building, La Forgiatura, Milan, 25 → 39 %), COL-01 (Eidet
+  Omsorgssenter, COLLECTiEF D5.2) merged into AVE-B01 (same building: identity, address and the default-weight
+  SRI 38 % with impacts and domains from COLLECTiEF; the Norway-weighted 30.6 % and SbP kept in the notes) and
+  GRB-01…03 (Greek commercial buildings, abstract of Balaras et al. 2026 only; GRB-03 may be CEB-027).
   - Country-level positions get no ASHRAE zone, except when one zone covers the whole country (Denmark); the notes
     then say so (checked by `test_country_level_positions_have_no_climate_zone`).
 
