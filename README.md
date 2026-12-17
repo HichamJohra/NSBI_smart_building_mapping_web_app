@@ -89,4 +89,5 @@ listed without scores until their factsheets are retrieved. EnergyVille I (Genk)
 draft SRI method, is the first Belgian building. Round 10: 5 Czech SRI-ENACT pilots (SEVEn), the Raimondi building
 of Campus La Forgiatura (Milan), Eidet Omsorgssenter (COLLECTiEF; identified as Ålesund pilot B01 and merged) and
 3 Greek commercial buildings known from an abstract only. Round 11: the renovated EIHP headquarters in Zagreb.
-Round 12: block A of the CTU Faculty of Civil Engineering in Prague (Horák & Kabele 2019). 461 buildings in total.
+Round 12: block A of the CTU Faculty of Civil Engineering in Prague (Horák & Kabele 2019). Round 13: Monte Rosa 91
+(Milan) and an anonymous Italian building from the Sustainable Places 2025 SRI session. 463 buildings in total.

@@ -193,6 +193,8 @@ Write the description so that a user unfamiliar with the frameworks understands 
 - Round 12: CTU-01 (CTU Faculty of Civil Engineering block A, Prague; building 3 of Horák & Kabele 2019, 2019 draft
   method, full impact and domain scores). CEN-012…014 corrected from the same paper: the year stored as construction
   year was the renovation period, floor-area classes added, CEN-014 is a post-2010 new build.
+- Round 13: MR91-01 (Monte Rosa 91, Milan; method B per unit, aggregated 'Smart Ready Community' score 56 % stored)
+  and ITA-SROI-01 (anonymous 8000 m² Italian building, 20.4 % before retrofit), Sustainable Places 2025 slides.
   - Country-level positions get no ASHRAE zone, except when one zone covers the whole country (Denmark); the notes
     then say so (checked by `test_country_level_positions_have_no_climate_zone`).
 
