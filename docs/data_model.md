@@ -188,6 +188,11 @@ Write the description so that a user unfamiliar with the frameworks understands 
   Omsorgssenter, COLLECTiEF D5.2) merged into AVE-B01 (same building: identity, address and the default-weight
   SRI 38 % with impacts and domains from COLLECTiEF; the Norway-weighted 30.6 % and SbP kept in the notes) and
   GRB-01…03 (Greek commercial buildings, abstract of Balaras et al. 2026 only; GRB-03 may be CEB-027).
+- Round 11: EIH-01 (EIHP headquarters, Zagreb, 31 → 60 % after the 2021–2024 nZEB renovation; HO CIRED 2025);
+  FGM-01 completed from R2M seminar slides (method B, classes F → E, campus redeveloped 2013–2016).
+- Round 12: CTU-01 (CTU Faculty of Civil Engineering block A, Prague; building 3 of Horák & Kabele 2019, 2019 draft
+  method, full impact and domain scores). CEN-012…014 corrected from the same paper: the year stored as construction
+  year was the renovation period, floor-area classes added, CEN-014 is a post-2010 new build.
   - Country-level positions get no ASHRAE zone, except when one zone covers the whole country (Denmark); the notes
     then say so (checked by `test_country_level_positions_have_no_climate_zone`).
 
